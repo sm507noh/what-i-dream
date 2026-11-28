@@ -12,7 +12,7 @@ const toggle = navigation.querySelector('.toggle');
 const menu = document.querySelector('#chapter-menu');
 
 const links = Array.from(navigation.querySelectorAll('a'));
-const [dream, intro] = links;
+const intro = navigation.querySelector('a[href="#intro"]');
 const dot = intro.querySelector('img');
 
 function showSelectedSection() {
@@ -20,9 +20,6 @@ function showSelectedSection() {
   for (const link of links) link.removeAttribute('aria-current');
   selected.setAttribute('aria-current', 'location');
   selected.prepend(dot);
-  const visibleChapter = selected === dream ? intro : selected;
-  navigation.insertBefore(visibleChapter, menu);
-  menu.replaceChildren(...links.filter(link => link !== dream && link !== visibleChapter));
 }
 showSelectedSection();
 window.addEventListener('hashchange', showSelectedSection);
@@ -36,13 +33,6 @@ function setMenuOpen(open) {
 
 toggle.addEventListener('click', () => {
   setMenuOpen(toggle.getAttribute('aria-expanded') === 'false');
-});
-
-navigation.addEventListener('click', event => {
-  const link = event.target.closest('a');
-  if (!link) return;
-  if (menu.contains(link) && document.activeElement === link) toggle.focus({ preventScroll: true });
-  setMenuOpen(false);
 });
 
 document.addEventListener('keydown', event => {
