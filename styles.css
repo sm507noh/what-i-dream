@@ -28,7 +28,7 @@ img { display: block; }
 .canvas { position: relative; width: 1920px; min-height: 10800px; zoom: var(--scale, 1); }
 .hero { position: relative; height: 1200px; overflow: hidden; }
 .hero { transform: translateY(var(--intro-hold, 0px)); }
-.hero-lockup, .explore { opacity: var(--intro-opacity, 1); }
+.hero-top, .wordmark img, .hero-bottom, .explore { opacity: var(--intro-opacity, 1); }
 .hero-photo { position: absolute; inset: 0 auto auto 0; width: 1920px; height: 2400px; object-fit: cover; }
 .hero-lockup {
   position: absolute;
