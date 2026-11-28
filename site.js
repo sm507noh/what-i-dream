@@ -11,6 +11,22 @@ const navigation = document.querySelector('.header nav');
 const toggle = navigation.querySelector('.toggle');
 const menu = document.querySelector('#chapter-menu');
 
+const links = Array.from(navigation.querySelectorAll('a'));
+const [dream, intro] = links;
+const dot = intro.querySelector('img');
+
+function showSelectedSection() {
+  const selected = links.find(link => link.hash === location.hash) || intro;
+  for (const link of links) link.removeAttribute('aria-current');
+  selected.setAttribute('aria-current', 'location');
+  selected.prepend(dot);
+  const visibleChapter = selected === dream ? intro : selected;
+  navigation.insertBefore(visibleChapter, menu);
+  menu.replaceChildren(...links.filter(link => link !== dream && link !== visibleChapter));
+}
+showSelectedSection();
+window.addEventListener('hashchange', showSelectedSection);
+
 function setMenuOpen(open) {
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
