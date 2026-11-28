@@ -7,7 +7,20 @@ function updateScale() {
 updateScale();
 window.addEventListener('resize', updateScale);
 
-const explore = document.querySelector('.explore');
+const hero = document.querySelector('.hero');
+const explore = hero.querySelector('.explore');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function updateHeroIntro() {
+  const distance = Math.max(0, window.scrollY);
+  const progress = Math.min(1, distance / Math.min(240, window.innerHeight * 0.28));
+  const opacity = 1 - progress * progress * (3 - 2 * progress);
+  hero.style.setProperty('--intro-opacity', opacity);
+  const scale = hero.getBoundingClientRect().width / hero.offsetWidth;
+  const hold = reducedMotion.matches ? 0 : Math.min(distance / scale, 80);
+  hero.style.setProperty('--intro-hold', hold + 'px');
+  explore.style.visibility = progress === 1 ? 'hidden' : 'visible';
+}
 const navigation = document.querySelector('.header nav');
 const toggle = navigation.querySelector('.toggle');
 const menu = document.querySelector('#chapter-menu');
@@ -37,7 +50,7 @@ function renderHeader() {
 }
 
 function updateCurrentSection() {
-  explore.style.visibility = window.scrollY > 0 ? 'hidden' : 'visible';
+  updateHeroIntro();
   const marker = Math.max(76, Math.min(120, window.innerHeight / 4));
   let current = intro;
   for (const { link, section } of chapters) {
