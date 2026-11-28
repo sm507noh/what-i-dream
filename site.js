@@ -7,6 +7,7 @@ function updateScale() {
 updateScale();
 window.addEventListener('resize', updateScale);
 
+const explore = document.querySelector('.explore');
 const navigation = document.querySelector('.header nav');
 const toggle = navigation.querySelector('.toggle');
 const menu = document.querySelector('#chapter-menu');
@@ -36,6 +37,7 @@ function renderHeader() {
 }
 
 function updateCurrentSection() {
+  explore.style.visibility = window.scrollY > 0 ? 'hidden' : 'visible';
   const marker = Math.max(76, Math.min(120, window.innerHeight / 4));
   let current = intro;
   for (const { link, section } of chapters) {
