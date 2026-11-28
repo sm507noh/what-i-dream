@@ -15,20 +15,52 @@ const links = Array.from(navigation.querySelectorAll('a'));
 const intro = navigation.querySelector('a[href="#intro"]');
 const dot = intro.querySelector('img');
 
-function showSelectedSection() {
-  const selected = links.find(link => link.hash === location.hash) || intro;
-  for (const link of links) link.removeAttribute('aria-current');
-  selected.setAttribute('aria-current', 'location');
-  selected.prepend(dot);
+const compactLink = intro.cloneNode(false);
+intro.before(compactLink);
+const chapters = links.slice(1).map(link => ({
+  link,
+  section: document.getElementById(link.hash.slice(1))
+}));
+let activeLink;
+
+function renderHeader() {
+  const expanded = !menu.inert;
+  compactLink.style.display = expanded ? 'none' : '';
+  intro.style.display = expanded ? '' : 'none';
+  compactLink.href = activeLink.hash;
+  compactLink.textContent = activeLink.textContent;
+  const visibleLink = expanded ? activeLink : compactLink;
+  for (const link of [...links, compactLink]) link.removeAttribute('aria-current');
+  visibleLink.setAttribute('aria-current', 'location');
+  visibleLink.prepend(dot);
 }
-showSelectedSection();
-window.addEventListener('hashchange', showSelectedSection);
+
+function updateCurrentSection() {
+  const marker = Math.max(76, Math.min(120, window.innerHeight / 4));
+  let current = intro;
+  for (const { link, section } of chapters) {
+    if (section.getBoundingClientRect().top > marker) break;
+    current = link;
+  }
+  if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight) {
+    current = chapters[chapters.length - 1].link;
+  }
+  if (current === activeLink) return;
+  activeLink = current;
+  renderHeader();
+}
+
+updateCurrentSection();
+window.addEventListener('scroll', updateCurrentSection, { passive: true });
+window.addEventListener('resize', updateCurrentSection);
+window.addEventListener('pageshow', updateCurrentSection);
 
 function setMenuOpen(open) {
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
   menu.classList.toggle('is-open', open);
   menu.inert = !open;
+  renderHeader();
 }
 
 toggle.addEventListener('click', () => {
